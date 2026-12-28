@@ -1,0 +1,10 @@
+<Project Sdk="Stellar.Sdk">
+    <PropertyGroup>
+        <StellarSdkUsage>Tests</StellarSdkUsage>
+    </PropertyGroup>
+
+    <!-- The runtime is for the tests only: the module knows the contracts of the Kernel -->
+    <ItemGroup>
+        <StellarDependency Include="Stellar.TimingSystem;Stellar.Runtime"/>
+    </ItemGroup>
+</Project>
