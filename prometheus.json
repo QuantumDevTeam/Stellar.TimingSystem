@@ -1,0 +1,15 @@
+{
+  "format": "prometheus-repo/1",
+  "project": "stellar-timingsystem",
+  "title": "Stellar.TimingSystem",
+  "version": {
+    "file": "Stellar.TimingSystem.stellar.module",
+    "regex": "\"Version\"\\s*:\\s*\"([^\"]+)\""
+  },
+  "docs": [
+    {
+      "path": "Docs"
+    }
+  ],
+  "static": "docfx.json"
+}

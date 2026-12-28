@@ -1,0 +1,8 @@
+{
+  "$schema": "https://quantumdevteam.github.io/StellarEngine-Core/schemas/stellar.module.schema.json",
+  "Id": "Stellar.TimingSystem",
+  "Version": "0.12.0",
+  "Level": "CoreModule",
+  "Description": "what a game does with the clocks of the engine: holds, freezes, smooth slow motion, cooldowns, stopwatches",
+  "Dependencies": []
+}
