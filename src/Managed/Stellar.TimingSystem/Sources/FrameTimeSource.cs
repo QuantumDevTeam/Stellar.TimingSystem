@@ -8,8 +8,8 @@ namespace Stellar.TimingSystem.Sources;
 /// for runs that are the same every time.
 /// </summary>
 /// <remarks>
-/// Call <see cref="Advance"/> at the end of a frame, on <see cref="IPhases.Ended"/>, so the whole frame sees one time.
-/// While the phases are paused the time stands.
+/// Call <see cref="Advance"/> at the end of a frame, on <see cref="IPipeline.Ended"/>, so the whole frame sees one time.
+/// While the pipeline is paused the time stands.
 /// </remarks>
 public sealed class FrameTimeSource
     : ITimeSource
@@ -38,6 +38,7 @@ public sealed class FrameTimeSource
     public double Step
     {
         get => Volatile.Read(ref _step);
+        // ReSharper disable once PropertyCanBeMadeInitOnly.Global
         set
         {
             if (!double.IsFinite(value) || value <= 0)

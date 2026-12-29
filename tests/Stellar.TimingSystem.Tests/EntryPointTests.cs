@@ -9,7 +9,7 @@ namespace Stellar.TimingSystem.Tests;
 public sealed class EntryPointTests
     : IDisposable
 {
-    private readonly PhasesRig _rig = new();
+    private readonly PipelineRig _rig = new();
 
     public void Dispose()
     {
@@ -34,7 +34,7 @@ public sealed class EntryPointTests
         {
             "get_Name" => "Main",
             "get_Timing" => _rig.Timing,
-            "get_MainPhases" => _rig.Phases,
+            "get_MainPipeline" => _rig.Pipeline,
             _ => null
         });
     }

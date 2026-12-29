@@ -3,7 +3,7 @@ using System.Reflection;
 using Stellar.Kernel.FailureSystem;
 using Stellar.Kernel.Lifecycle;
 using Stellar.Runtime.Lifecycle;
-using Stellar.Runtime.Phasing;
+using Stellar.Runtime.Pipelines;
 using Stellar.TimingSystem.Sources;
 
 using CoreTiming = Stellar.Core.Timing.TimingSystem;
@@ -33,35 +33,35 @@ public class Stub
 }
 
 /// <summary>
-/// The real phases of the runtime on the real clocks, with a time moved by hand.
+/// The real pipeline of the runtime on the real clocks, with a time moved by hand.
 /// </summary>
-internal sealed class PhasesRig
+internal sealed class PipelineRig
     : IDisposable
 {
     private readonly EngineControl _control = new();
 
-    public PhasesRig()
+    public PipelineRig()
     {
         Timing = new CoreTiming(Source, 0);
-        Phases = new Phases("Main", Timing.Engine, new Catcher(FailureKind.Engine), _control) { MaxDeltaTime = 0 };
+        Pipeline = new Pipeline("Main", Timing.Engine, new Catcher(FailureKind.Engine), _control) { MaxDeltaTime = 0 };
     }
 
     public ManualTimeSource Source { get; } = new();
 
     public CoreTiming Timing { get; }
 
-    public Phases Phases { get; }
+    public Pipeline Pipeline { get; }
 
     public void Frame(double seconds = 0)
     {
         Source.Advance(seconds);
-        Phases.Begin();
-        foreach (FramePhase phase in Enum.GetValues<FramePhase>())
+        Pipeline.Begin();
+        foreach (PipelineStage stage in Enum.GetValues<PipelineStage>())
         {
-            Phases.Run(phase);
+            Pipeline.Run(stage);
         }
 
-        Phases.End();
+        Pipeline.End();
     }
 
     public void Dispose()

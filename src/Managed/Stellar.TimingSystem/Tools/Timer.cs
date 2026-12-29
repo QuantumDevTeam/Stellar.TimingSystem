@@ -29,7 +29,7 @@ public sealed class Timer
     /// <summary>
     /// Makes a timer and starts it.
     /// </summary>
-    /// <param name="timers">Who runs it: the phases, or the timers of the main thread.</param>
+    /// <param name="timers">Who runs it: the pipeline, or the timers of the main thread.</param>
     /// <param name="delay">The seconds of the clock before it runs.</param>
     /// <param name="callback">The work.</param>
     /// <param name="clock">The clock; <see cref="ITimers.Clock"/> by default.</param>
@@ -202,7 +202,7 @@ public sealed class Timer
     }
 
     /// <summary>
-    /// Starts it again from the beginning, also after it has ended, was cancelled or is paused.
+    /// Starts it again from the beginning, also after it has ended, was canceled or is paused.
     /// </summary>
     /// <param name="delay">The seconds of the clock before it runs; those it was last started with by default.</param>
     public void Restart(double? delay = null)

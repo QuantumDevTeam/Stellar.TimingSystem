@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 
-using Stellar.Kernel.Lifecycle;
 using Stellar.Kernel.Timing;
 
 using ITimer = Stellar.Kernel.Timing.ITimer;
@@ -10,7 +9,7 @@ namespace Stellar.TimingSystem.Clocks;
 /// <summary>
 /// The effects on clocks, made of timers.
 /// </summary>
-/// <param name="timers">Run the steps of the effects: a step every frame, so the timers of the phases.</param>
+/// <param name="timers">Run the steps of the effects: a step every frame, so the timers of the pipeline.</param>
 internal sealed class ClockEffects(ITimers timers)
     : IClockEffects
 {

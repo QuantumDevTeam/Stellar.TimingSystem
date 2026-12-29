@@ -10,7 +10,7 @@ Add `Stellar.TimingSystem` to `Dependencies` of your module or project descripto
 stellar modules sync
 ```
 
-The module replaces nothing. The clocks belong to `Stellar.Core`, the timers to the phases of a loop; the module sets `IEngineInstance.Timing.Effects` (`IClockEffects`), `null` without it, and adds a time source, `Frame`.
+The module replaces nothing. The clocks belong to `Stellar.Core`, the timers to the pipeline of a loop; the module sets `IEngineInstance.Timing.Effects` (`IClockEffects`), `null` without it, and adds a time source, `Frame`.
 
 ## Effects
 
@@ -30,7 +30,7 @@ effects.ScaleTo(game, 0.2, 0.5);
 | `Freeze` | a hold that ends by itself |
 | `ScaleTo` | brings the scale to another over some time, a step every frame; a newer one takes over |
 
-`Freeze` and `ScaleTo` go on with the frames: they need a loop that calls `engine.MainPhases`.
+`Freeze` and `ScaleTo` go on with the frames: they need a loop that calls `engine.MainPipeline`.
 
 ### Whose seconds
 
@@ -51,13 +51,13 @@ The system clock has no effects: it is never paused or scaled.
 - `Timer`: a timer that can be paused, started again, and says how long is left:
 
 ```csharp
-var bomb = new Timer(engine.MainPhases, 5, Explode, game);
+var bomb = new Timer(engine.MainPipeline, 5, Explode, game);
 bomb.Pause();        // 3 seconds left: they stay
 bomb.Resume();
 bomb.Restart(10);    // also after it has ended
 ```
 
-It is an `ITimer`, run by the `ITimers` it was given: `engine.MainPhases` for what the game does, on the thread of its frames; `engine.Timers` for the rest, on the main thread, whether there is a loop or not. If a pause is not needed, `Schedule` alone is enough. In a file that has `System.Threading` too, say which one you mean: `using Timer = Stellar.TimingSystem.Tools.Timer;`.
+It is an `ITimer`, run by the `ITimers` it was given: `engine.MainPipeline` for what the game does, on the thread of its frames; `engine.Timers` for the rest, on the main thread, whether there is a loop or not. If a pause is not needed, `Schedule` alone is enough. In a file that has `System.Threading` too, say which one you mean: `using Timer = Stellar.TimingSystem.Tools.Timer;`.
 
 ## Time sources
 

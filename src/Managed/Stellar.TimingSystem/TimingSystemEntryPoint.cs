@@ -19,7 +19,7 @@ public sealed class TimingSystemEntryPoint(RuntimeConfiguration configuration)
     : StellarEntryPoint(TimingSystemModule.Id, configuration)
 {
     private ITimingSystem? _timing;
-    private IPhases? _phases;
+    private IPipeline? _pipeline;
     private ClockEffects? _effects;
     private FrameTimeSource? _frames;
 
@@ -38,14 +38,14 @@ public sealed class TimingSystemEntryPoint(RuntimeConfiguration configuration)
         }
 
         _timing = engine.Timing;
-        _phases = engine.MainPhases;
+        _pipeline = engine.MainPipeline;
 
-        _effects = new ClockEffects(_phases);
+        _effects = new ClockEffects(_pipeline);
         _timing.Effects = _effects;
 
         // Moves after everyone, so a frame sees one time
         _frames = new FrameTimeSource(settings.FrameStep);
-        _phases.Ended += _frames.Advance;
+        _pipeline.Ended += _frames.Advance;
         _timing.Sources.Set(FrameTimeSource.Name, _frames);
 
         return 0;
@@ -69,13 +69,13 @@ public sealed class TimingSystemEntryPoint(RuntimeConfiguration configuration)
             timing.Sources.Remove(FrameTimeSource.Name);
         }
 
-        if (_phases is { } phases)
+        if (_pipeline is { } pipeline)
         {
-            phases.Ended -= _frames!.Advance;
+            pipeline.Ended -= _frames!.Advance;
         }
 
         _timing = null;
-        _phases = null;
+        _pipeline = null;
         _effects = null;
         _frames = null;
     }
