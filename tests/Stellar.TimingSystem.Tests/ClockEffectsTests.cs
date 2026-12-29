@@ -11,13 +11,13 @@ namespace Stellar.TimingSystem.Tests;
 public sealed class ClockEffectsTests
     : IDisposable
 {
-    private readonly LoopRig _rig = new();
+    private readonly PhasesRig _rig = new();
     private readonly ClockEffects _effects;
     private readonly IClock _game;
 
     public ClockEffectsTests()
     {
-        _effects = new ClockEffects(_rig.Loop);
+        _effects = new ClockEffects(_rig.Phases);
         _game = _rig.Timing.CreateClock("Game");
     }
 

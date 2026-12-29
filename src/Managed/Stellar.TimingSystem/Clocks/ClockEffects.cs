@@ -8,10 +8,10 @@ using ITimer = Stellar.Kernel.Timing.ITimer;
 namespace Stellar.TimingSystem.Clocks;
 
 /// <summary>
-/// The effects on clocks, made of the timers of a loop.
+/// The effects on clocks, made of timers.
 /// </summary>
-/// <param name="loop">The loop whose timers do the steps and the ends.</param>
-internal sealed class ClockEffects(IMainLoop loop)
+/// <param name="timers">Run the steps of the effects: a step every frame, so the timers of the phases.</param>
+internal sealed class ClockEffects(ITimers timers)
     : IClockEffects
 {
     // A timer with a period next to nothing runs once a frame
@@ -68,7 +68,7 @@ internal sealed class ClockEffects(IMainLoop loop)
         IClock measure = Measure(clock, seconds, measuredBy);
 
         IDisposable hold = _holds.Hold(clock);
-        loop.Schedule(seconds, hold.Dispose, measure);
+        timers.Schedule(seconds, hold.Dispose, measure);
         return hold;
     }
 
@@ -96,7 +96,7 @@ internal sealed class ClockEffects(IMainLoop loop)
             double from = clock.Scale;
             double start = measure.Elapsed;
             ITimer? timer = null;
-            timer = loop.Schedule(0, Step, measure, EveryFrame);
+            timer = timers.Schedule(0, Step, measure, EveryFrame);
             _scaling.AddOrUpdate(clock, timer);
             return timer;
 
