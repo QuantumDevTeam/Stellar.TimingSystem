@@ -56,9 +56,9 @@ internal sealed class PipelineRig
     {
         Source.Advance(seconds);
         Pipeline.Begin();
-        foreach (PipelineStage stage in Enum.GetValues<PipelineStage>())
+        foreach (IStage stage in Pipeline.Stages)
         {
-            Pipeline.Run(stage);
+            Pipeline.Run(stage).GetAwaiter().GetResult();
         }
 
         Pipeline.End();
