@@ -7,7 +7,7 @@ namespace Stellar.TimingSystem.Tests;
 public sealed class TimerTests
     : IDisposable
 {
-    private readonly LoopRig _rig = new();
+    private readonly PipelineRig _rig = new();
     private int _ran;
 
     public void Dispose()
@@ -17,7 +17,7 @@ public sealed class TimerTests
 
     private Timer Make(double delay, double period = 0, IClock? clock = null)
     {
-        return new Timer(_rig.Loop, delay, () => _ran++, clock, period);
+        return new Timer(_rig.Pipeline, delay, () => _ran++, clock, period);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class TimerTests
     public void ARepeatingTimer_PausedInItsOwnCallback_WaitsAPeriodAfterThePause()
     {
         Timer? timer = null;
-        timer = new Timer(_rig.Loop, 1, () =>
+        timer = new Timer(_rig.Pipeline, 1, () =>
         {
             _ran++;
             timer!.Pause();
@@ -87,7 +87,7 @@ public sealed class TimerTests
     public void ARestart_FromItsOwnCallback_Works()
     {
         Timer? timer = null;
-        timer = new Timer(_rig.Loop, 1, () =>
+        timer = new Timer(_rig.Pipeline, 1, () =>
         {
             _ran++;
             timer!.Restart();

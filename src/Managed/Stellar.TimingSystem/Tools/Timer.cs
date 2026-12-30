@@ -1,4 +1,3 @@
-using Stellar.Kernel.Lifecycle;
 using Stellar.Kernel.Timing;
 
 using ITimer = Stellar.Kernel.Timing.ITimer;
@@ -6,16 +5,16 @@ using ITimer = Stellar.Kernel.Timing.ITimer;
 namespace Stellar.TimingSystem.Tools;
 
 /// <summary>
-/// A timer of a loop that can be paused, started again, and says how long is left.
+/// A timer that can be paused, started again, and says how long is left.
 /// </summary>
 /// <remarks>
-/// It has no clockwork of its own: <see cref="IMainLoop.Schedule"/> runs it, on the thread of the loop. A pause takes
-/// it off the loop and remembers what was left. Safe to use from any thread, its own callback included.
+/// It has no clockwork of its own: <see cref="ITimers.Schedule"/> runs it, on the thread those timers run on. A pause
+/// takes it off and remembers what was left. Safe to use from any thread, its own callback included.
 /// </remarks>
 public sealed class Timer
     : ITimer
 {
-    private readonly IMainLoop _loop;
+    private readonly ITimers _timers;
     private readonly Action _callback;
     private readonly Lock _gate = new();
 
@@ -24,25 +23,25 @@ public sealed class Timer
     private ulong _runs;
     private bool _running;
 
-    // What waits on the loop: null while paused, and after the end
+    // What was scheduled: null while paused, and after the end
     private ITimer? _scheduled;
 
     /// <summary>
     /// Makes a timer and starts it.
     /// </summary>
-    /// <param name="loop">The loop that runs it.</param>
+    /// <param name="timers">Who runs it: the pipeline, or the timers of the main thread.</param>
     /// <param name="delay">The seconds of the clock before it runs.</param>
     /// <param name="callback">The work.</param>
-    /// <param name="clock">The clock; the clock of the loop by default.</param>
+    /// <param name="clock">The clock; <see cref="ITimers.Clock"/> by default.</param>
     /// <param name="period">Seconds of the clock between two runs, or 0 to run once.</param>
-    public Timer(IMainLoop loop, double delay, Action callback, IClock? clock = null, double period = 0)
+    public Timer(ITimers timers, double delay, Action callback, IClock? clock = null, double period = 0)
     {
-        ArgumentNullException.ThrowIfNull(loop);
+        ArgumentNullException.ThrowIfNull(timers);
         ArgumentNullException.ThrowIfNull(callback);
 
-        _loop = loop;
+        _timers = timers;
         _callback = callback;
-        Clock = clock ?? loop.Clock;
+        Clock = clock ?? timers.Clock;
         Period = period;
 
         Restart(delay);
@@ -83,7 +82,7 @@ public sealed class Timer
         }
     }
 
-    // Under the lock. While the callback of a repeating timer runs, the loop has not found the next run yet
+    // Under the lock. While the callback of a repeating timer runs, the next run is not found yet
     private double Left()
     {
         if (IsPaused)
@@ -123,12 +122,12 @@ public sealed class Timer
     /// <remarks>While it is paused: when it would run if it went on now.</remarks>
     public double DueTime => Clock.Time + Remaining;
 
-    // On the thread of the loop
+    // On the thread of the timers
     private void Run(ITimer? scheduled)
     {
         lock (_gate)
         {
-            // Paused or started again while the loop was on its way here
+            // Paused or started again while the call was on its way here
             if (scheduled is null || !ReferenceEquals(scheduled, _scheduled))
             {
                 return;
@@ -157,7 +156,7 @@ public sealed class Timer
         ITimer? scheduled = null;
 
         // ReSharper disable once AccessToModifiedClosure set before the lock is left, and Run takes the lock
-        scheduled = _loop.Schedule(delay, () => Run(scheduled), Clock, Period);
+        scheduled = _timers.Schedule(delay, () => Run(scheduled), Clock, Period);
         _scheduled = scheduled;
     }
 
@@ -203,7 +202,7 @@ public sealed class Timer
     }
 
     /// <summary>
-    /// Starts it again from the beginning, also after it has ended, was cancelled or is paused.
+    /// Starts it again from the beginning, also after it has ended, was canceled or is paused.
     /// </summary>
     /// <param name="delay">The seconds of the clock before it runs; those it was last started with by default.</param>
     public void Restart(double? delay = null)

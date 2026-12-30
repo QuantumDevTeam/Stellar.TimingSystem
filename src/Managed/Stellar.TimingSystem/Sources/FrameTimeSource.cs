@@ -1,4 +1,3 @@
-using Stellar.Core.Quantization;
 using Stellar.Kernel.Lifecycle;
 using Stellar.Kernel.Timing;
 
@@ -9,12 +8,11 @@ namespace Stellar.TimingSystem.Sources;
 /// for runs that are the same every time.
 /// </summary>
 /// <remarks>
-/// Add it to a loop, on the system clock and after everything else: it moves at the end of a frame, so the whole frame
-/// sees one time. While the loop is paused the time stands. Clocks that go by it stand for good once it leaves the
-/// loop.
+/// Call <see cref="Advance"/> at the end of a frame, on <see cref="IPipeline.Ended"/>, so the whole frame sees one time.
+/// While the pipeline is paused the time stands.
 /// </remarks>
 public sealed class FrameTimeSource
-    : Quant<MetaQuant>, ITimeSource, IRenderable
+    : ITimeSource
 {
     /// <summary>
     /// The name the module adds it under (<see cref="ITimingSystem.Sources"/>).
@@ -29,7 +27,6 @@ public sealed class FrameTimeSource
     /// </summary>
     /// <param name="step">The seconds of a frame (<see cref="Step"/>).</param>
     public FrameTimeSource(double step)
-        : base(new MetaQuant())
     {
         Step = step;
     }
@@ -41,6 +38,7 @@ public sealed class FrameTimeSource
     public double Step
     {
         get => Volatile.Read(ref _step);
+        // ReSharper disable once PropertyCanBeMadeInitOnly.Global
         set
         {
             if (!double.IsFinite(value) || value <= 0)
@@ -55,13 +53,10 @@ public sealed class FrameTimeSource
     /// <inheritdoc/>
     public double Now => Volatile.Read(ref _now);
 
-    /// <inheritdoc/>
-    public void Render(in FrameContext context)
-    {
-    }
-
-    /// <inheritdoc/>
-    public void PostRender(in FrameContext context)
+    /// <summary>
+    /// Goes on by one <see cref="Step"/>. One caller at a time.
+    /// </summary>
+    public void Advance()
     {
         Volatile.Write(ref _now, _now + Step);
     }

@@ -3,8 +3,7 @@ using System.Reflection;
 using Stellar.Kernel.FailureSystem;
 using Stellar.Kernel.Lifecycle;
 using Stellar.Runtime.Lifecycle;
-using Stellar.Runtime.Loop;
-using Stellar.Runtime.Threading;
+using Stellar.Runtime.Pipelines;
 using Stellar.TimingSystem.Sources;
 
 using CoreTiming = Stellar.Core.Timing.TimingSystem;
@@ -34,40 +33,39 @@ public class Stub
 }
 
 /// <summary>
-/// The real main loop of the runtime on the real clocks, with a time moved by hand.
+/// The real pipeline of the runtime on the real clocks, with a time moved by hand.
 /// </summary>
-internal sealed class LoopRig
+internal sealed class PipelineRig
     : IDisposable
 {
-    private readonly MainThreadDispatcher _dispatcher = new();
     private readonly EngineControl _control = new();
-    private readonly MainLoops _loops;
 
-    public LoopRig()
+    public PipelineRig()
     {
         Timing = new CoreTiming(Source, 0);
-        _loops = new MainLoops(new MainLoopOptions { Name = "Main", MaxDeltaTime = 0 }, Timing, _dispatcher,
-            new Catcher(FailureKind.Engine), _control);
+        Pipeline = new Pipeline("Main", Timing.Engine, new Catcher(FailureKind.Engine), _control) { MaxDeltaTime = 0 };
     }
 
     public ManualTimeSource Source { get; } = new();
 
     public CoreTiming Timing { get; }
 
-    public MainLoops Loops => _loops;
-
-    public MainLoop Loop => _loops.PrimaryLoop;
+    public Pipeline Pipeline { get; }
 
     public void Frame(double seconds = 0)
     {
         Source.Advance(seconds);
-        Loop.RunFrame();
+        Pipeline.Begin();
+        foreach (IStage stage in Pipeline.Stages)
+        {
+            Pipeline.Run(stage).GetAwaiter().GetResult();
+        }
+
+        Pipeline.End();
     }
 
     public void Dispose()
     {
-        _loops.Stop();
-        _dispatcher.Dispose();
         _control.Dispose();
     }
 }

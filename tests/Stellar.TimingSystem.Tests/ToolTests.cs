@@ -77,7 +77,7 @@ public sealed class ToolTests
         _source.Advance(10);
         var cooldown = new Cooldown(game, 2);
         cooldown.TryUse().Should().BeTrue();
-        ClockStopwatch watch = ClockStopwatch.StartNew(game);
+        var watch = ClockStopwatch.StartNew(game);
 
         game.Time = 1;
         cooldown.Remaining.Should().Be(2);
